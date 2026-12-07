@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#ffffff" />
+<title>Pedido Rápido — Alvorada</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --muted: #64748b;
+    --soft: #f8fafc;
+    --green: #16a34a;
+    --green-dark: #15803d;
+    --green-soft: #f0fdf4;
+    --green-border: #86efac;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --amber-bg: #fffbeb;
+    --amber-border: #fde68a;
+    --amber-text: #92400e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.45;
+    padding: 12px 12px 128px;
+  }
+
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .header {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  .brand h1 {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  .brand p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+  .header-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .pill-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--soft);
+    color: #334155;
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .pill-btn:active { transform: scale(0.97); }
+  .pill-btn.hidden { display: none; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+  .section-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #1e293b;
+  }
+  .section-hint {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  /* Lotes Seg / Qua / Sex */
+  .lote-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .lote-btn {
+    border: 1.5px solid var(--border-strong);
+    background: var(--soft);
+    color: var(--text);
+    border-radius: 11px;
+    padding: 10px 6px;
+    text-align: center;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.14s ease;
+  }
+  .lote-btn .dia { display: block; font-size: 13.5px; font-weight: 800; }
+  .lote-btn .data { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .lote-btn.active {
+    background: var(--green);
+    border-color: var(--green);
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+  }
+  .lote-btn.active .data { color: #dcfce7; }
+
+  /* Lojas */
+  .loja-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 8px;
+  }
+  .loja-chip {
+    border: 1.5px solid var(--border-strong);
+    background: var(--soft);
+    color: #334155;
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .loja-chip.active {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #ffffff;
+  }
+  .loja-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #166534;
+  }
+  .loja-chip.active .loja-badge {
+    background: #22c55e;
+    color: #ffffff;
+  }
+  .text-input {
+    width: 100%;
+    background: var(--soft);
+    border: 1.5px solid var(--border-strong);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 16px; /* evita zoom no iOS */
+    font-family: inherit;
+  }
+  .text-input:focus {
+    outline: none;
+    border-color: var(--green);
+    background: #ffffff;
+  }
+  .text-input::placeholder { color: #94a3b8; font-size: 13.5px; }
+
+  /* Filtros de categoria */
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 11px;
+  }
+  .cat-btn {
+    border: 1.5px solid var(--border);
+    background: var(--soft);
+    color: #334155;
+    border-radius: 10px;
+    padding: 7px 3px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+  }
+  .cat-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .cat-btn.active {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+    color: #1d4ed8;
+  }
+  .cat-pill {
+    font-size: 10px;
+    font-weight: 800;
+    background: #dbeafe;
+    color: #1e40af;
+    padding: 1px 4px;
+    border-radius: 999px;
+  }
+
+  /* Produtos */
+  .prod-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .prod-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: #ffffff;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .prod-item.selected {
+    border-color: var(--green);
+    background: var(--green-soft);
+  }
+  .prod-info {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .prod-icon {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .prod-name {
+    font-weight: 700;
+    font-size: 13.5px;
+    color: var(--text);
+    line-height: 1.25;
+  }
+  .prod-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .unit-tag {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 5px 7px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .stepper {
+    display: flex;
+    align-items: center;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 9px;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  .step-btn {
+    width: 34px;
+    height: 36px;
+    border: none;
+    background: #f1f5f9;
+    color: var(--text);
+    font-weight: 800;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+  }
+  .step-btn:active { background: #cbd5e1; }
+  .step-val {
+    width: 42px;
+    height: 36px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 16px; /* evita zoom no iOS */
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    -moz-appearance: textfield;
+  }
+  .step-val:focus { outline: none; background: #eff6ff; }
+  .step-val::-webkit-outer-spin-button,
+  .step-val::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  /* Checkbox nota única */
+  .nota-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    background: var(--soft);
+    border: 1.5px solid var(--border-strong);
+    cursor: pointer;
+  }
+  .nota-check input {
+    margin-top: 2px;
+    width: 19px;
+    height: 19px;
+    accent-color: var(--green);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .nota-check .title { font-size: 13.5px; font-weight: 700; color: var(--text); display: block; }
+  .nota-check .desc { font-size: 11.5px; color: var(--muted); display: block; margin-top: 1px; }
+
+  /* Aviso observações */
+  .obs-info {
+    background: var(--amber-bg);
+    border: 1.5px solid var(--amber-border);
+    color: var(--amber-text);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .obs-info strong { color: #78350f; }
+
+  /* Prévia WhatsApp */
+  .wa-bg {
+    background: #efeae2;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px;
+  }
+  .wa-bubble {
+    background: #d9fdd3;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #111b21;
+    white-space: pre-wrap;
+    word-break: break-word;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08);
+  }
+  .wa-empty {
+    color: #475569;
+    font-style: italic;
+  }
+
+  /* Gerador de link pro vendedor */
+  details.builder {
+    background: var(--card);
+    border: 1px dashed var(--border-strong);
+    border-radius: 14px;
+    padding: 11px 14px;
+  }
+  details.builder summary {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  details.builder summary::-webkit-details-marker { display: none; }
+  .builder-body {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .builder-body label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #475569;
+    display: block;
+    margin-bottom: 3px;
+  }
+  .builder-out {
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 11.5px;
+    color: #334155;
+    word-break: break-all;
+  }
+
+  /* Barra fixa inferior */
+  .sticky-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border);
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.08);
+    z-index: 20;
+  }
+  .sticky-inner {
+    max-width: 480px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sticky-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .sticky-vol {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .sticky-det {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .sticky-actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  .btn-wa {
+    background: var(--green);
+    color: #ffffff;
+    border: none;
+    border-radius: 11px;
+    padding: 12px 14px;
+    font-weight: 800;
+    font-size: 14.5px;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+  }
+  .btn-wa:active { background: var(--green-dark); transform: scale(0.99); }
+  .btn-wa:disabled { background: #94a3b8; box-shadow: none; cursor: not-allowed; }
+  .btn-copy {
+    background: #ffffff;
+    color: var(--text);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 11px;
+    padding: 12px 15px;
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-copy:active { background: #f1f5f9; }
+
+  .toast {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: #0f172a;
+    color: #ffffff;
+    padding: 9px 15px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 40;
+    white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <h1 id="tituloApp">Pedido Alvorada</h1>
+        <p id="subtituloApp">Monte o pedido e envie no WhatsApp</p>
+      </div>
+      <div class="header-actions">
+        <button class="pill-btn hidden" id="btnRepetir" type="button">↻ Último</button>
+        <button class="pill-btn" id="btnLimpar" type="button">Limpar</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="section-head">
+        <span class="section-title">1. Qual lote da semana?</span>
+        <span class="section-hint">Seg · Qua · Sex</span>
+      </div>
+      <div class="lote-grid" id="lotes"></div>
+    </section>
+
+    <section class="card" id="secLojas">
+      <div class="section-head">
+        <span class="section-title">2. Para qual loja enviar?</span>
+        <span class="section-hint" id="lojaHint">Toque para alternar</span>
+      </div>
+      <div class="loja-chips" id="lojaChips"></div>
+      <input class="text-input" id="outraLoja" type="text" placeholder="Digite o nome da loja (ou outra filial)..." />
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <span class="section-title" id="tituloProdutos">3. Escolha os produtos</span>
+        <span class="section-hint" id="lojaAtualLabel"></span>
+      </div>
+      <div class="cat-grid" id="cats"></div>
+      <div class="prod-list" id="produtos"></div>
+    </section>
+
+    <label class="nota-check">
+      <input type="checkbox" id="chkNotaUnica" />
+      <span>
+        <span class="title">Enviar todos os pedidos em uma nota só</span>
+        <span class="desc">Marque se quiser juntar tudo na mesma nota</span>
+      </span>
+    </label>
+
+    <div class="obs-info">
+      <strong>*Observações:</strong> se precisar avisar horário, troca, entrega ou qualidade, <strong>mande direto no WhatsApp</strong> junto com o pedido.
+    </div>
+
+    <section class="card">
+      <div class="section-head">
+        <span class="section-title">Prévia da mensagem no WhatsApp</span>
+        <span class="section-hint">Pronta para enviar</span>
+      </div>
+      <div class="wa-bg">
+        <div class="wa-bubble" id="previewWa"></div>
+      </div>
+    </section>
+
+    <details class="builder">
+      <summary>
+        <span>⚙ Montar link personalizado para fixar no chat de um cliente</span>
+        <span>▼</span>
+      </summary>
+      <div class="builder-body">
+        <div>
+          <label for="cfgLojas">Lojas do cliente (separe por vírgula)</label>
+          <input class="text-input" id="cfgLojas" type="text" placeholder="Ex: Loja Centro, Loja Bairro" />
+        </div>
+        <div>
+          <label for="cfgTel">WhatsApp da Alvorada (opcional, com DDD, só números)</label>
+          <input class="text-input" id="cfgTel" type="tel" inputmode="numeric" placeholder="Ex: 5517999999999" />
+        </div>
+        <div class="builder-out" id="cfgLink"></div>
+        <button class="btn-copy" id="btnCopiarLink" type="button">Copiar link do cliente</button>
+      </div>
+    </details>
+  </main>
+
+  <footer class="sticky-bar">
+    <div class="sticky-inner">
+      <div class="sticky-summary">
+        <span class="sticky-vol" id="resumoVol">0 volumes</span>
+        <span class="sticky-det" id="resumoDetalhe">Escolha os produtos acima</span>
+      </div>
+      <div class="sticky-actions">
+        <button class="btn-wa" id="btnEnviar" type="button" disabled>Enviar no WhatsApp →</button>
+        <button class="btn-copy" id="btnCopiar" type="button">Copiar</button>
+      </div>
+    </div>
+  </footer>
+
+<script>
+  const ICONS = {
+    batata: `<svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="12.5" rx="9" ry="6.5" transform="rotate(-18 12 12.5)" fill="#d49b54" stroke="#9a6829" stroke-width="1.3"/><circle cx="9" cy="11" r="1" fill="#8b5a20"/><circle cx="14.5" cy="13.5" r="1" fill="#8b5a20"/><circle cx="13" cy="9.5" r="0.8" fill="#8b5a20"/></svg>`,
+    asterix: `<svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="12.5" rx="9" ry="6.5" transform="rotate(-18 12 12.5)" fill="#c96b6b" stroke="#8c3b3b" stroke-width="1.3"/><circle cx="9" cy="11" r="1" fill="#702828"/><circle cx="14.5" cy="13.5" r="1" fill="#702828"/></svg>`,
+    cebola: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 4C12 4 10 6 10 7.5C6.5 8.5 5 11.5 5 14.5C5 18 8 20.5 12 20.5C16 20.5 19 18 19 14.5C19 11.5 17.5 8.5 14 7.5C14 6 12 4 12 4Z" fill="#e5b869" stroke="#a6782e" stroke-width="1.3"/><path d="M12 7.5C10 10.5 10 16.5 12 20.5M12 7.5C14 10.5 14 16.5 12 20.5" stroke="#b9893a" stroke-width="1"/></svg>`,
+    roxa: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 4C12 4 10 6 10 7.5C6.5 8.5 5 11.5 5 14.5C5 18 8 20.5 12 20.5C16 20.5 19 18 19 14.5C19 11.5 17.5 8.5 14 7.5C14 6 12 4 12 4Z" fill="#a855a7" stroke="#6b216b" stroke-width="1.3"/><path d="M12 7.5C10 10.5 10 16.5 12 20.5M12 7.5C14 10.5 14 16.5 12 20.5" stroke="#7e2c7d" stroke-width="1"/></svg>`,
+    alho: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 4.5C11 6.5 9.5 8 7.5 9.5C5.5 11 5 14 6.5 16.8C7.8 19 9.8 20 12 20C14.2 20 16.2 19 17.5 16.8C19 14 18.5 11 16.5 9.5C14.5 8 13 6.5 12 4.5Z" fill="#efe9dd" stroke="#9e8f7a" stroke-width="1.3"/><path d="M12 7V20M9 9.5C8.5 13 9 17 10.5 19.5M15 9.5C15.5 13 15 17 13.5 19.5" stroke="#b5a58e" stroke-width="1"/></svg>`,
+  };
+
+  const CATALOGO = [
+    { id: 'bat_esp', cat: 'batata', icon: 'batata',  emoji: '🥔', nome: 'Batata Especial',     sub: 'Saco 25kg',  unit: 'sc' },
+    { id: 'bat_med', cat: 'batata', icon: 'batata',  emoji: '🥔', nome: 'Batata Média',        sub: 'Saco 25kg',  unit: 'sc' },
+    { id: 'bat_div', cat: 'batata', icon: 'batata',  emoji: '🥔', nome: 'Batata Diversa',      sub: 'Saco 25kg',  unit: 'sc' },
+    { id: 'bat_ast', cat: 'batata', icon: 'asterix', emoji: '🥔', nome: 'Batata Asterix',      sub: 'Saco 25kg',  unit: 'sc' },
+    { id: 'bat_flo', cat: 'batata', icon: 'batata',  emoji: '🥔', nome: 'Batata Florão',       sub: 'Saco 25kg',  unit: 'sc' },
+    { id: 'bat_pir', cat: 'batata', icon: 'batata',  emoji: '🥔', nome: 'Batata Pirulito',     sub: 'Saco 25kg',  unit: 'sc' },
+    { id: 'ceb_cx3', cat: 'cebola', icon: 'cebola',  emoji: '🧅', nome: 'Cebola (CX3)',        sub: 'Saco 20kg',  unit: 'sc' },
+    { id: 'ceb_bot', cat: 'cebola', icon: 'cebola',  emoji: '🧅', nome: 'Cebola Botia (CX4)',  sub: 'Saco 20kg',  unit: 'sc' },
+    { id: 'ceb_med', cat: 'cebola', icon: 'cebola',  emoji: '🧅', nome: 'Cebola Média (CX2)',  sub: 'Saco 20kg',  unit: 'sc' },
+    { id: 'ceb_pir', cat: 'cebola', icon: 'cebola',  emoji: '🧅', nome: 'Cebola Pirulito (CX1)', sub: 'Saco 20kg', unit: 'sc' },
+    { id: 'ceb_rox', cat: 'cebola', icon: 'roxa',    emoji: '🧅', nome: 'Cebola Roxa',         sub: 'Saco 20kg',  unit: 'sc' },
+    { id: 'alho',    cat: 'alho',   icon: 'alho',    emoji: '🧄', nome: 'Alho Nacional',       sub: 'Caixa 10kg', unit: 'cx' },
+  ];
+
+  const CATEGORIAS = [
+    { id: 'batata', nome: 'Batata', icon: 'batata' },
+    { id: 'cebola', nome: 'Cebola', icon: 'cebola' },
+    { id: 'alho',   nome: 'Alho',   icon: 'alho' },
+    { id: 'todos',  nome: 'Todos',  icon: null },
+  ];
+
+  // Calcula os próximos 3 lotes de Seg (1), Qua (3) e Sex (5)
+  function proximosLotes() {
+    const nomesCurto = { 1: 'Segunda', 3: 'Quarta', 5: 'Sexta' };
+    const diasValidos = [1, 3, 5];
+    const hoje = new Date();
+    const out = [];
+    for (let offset = 0; offset < 14 && out.length < 3; offset++) {
+      const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + offset);
+      const dow = d.getDay();
+      if (!diasValidos.includes(dow)) continue;
+      // Se for hoje depois das 11h, pula para o próximo lote (lote de hoje já foi)
+      if (offset === 0 && hoje.getHours() >= 11) continue;
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      out.push({
+        id: `${d.getFullYear()}-${mm}-${dd}`,
+        dia: nomesCurto[dow],
+        data: `${dd}/${mm}`,
+        full: `${nomesCurto[dow]} ${dd}/${mm}`,
+      });
+    }
+    return out;
+  }
+
+  // Lê parâmetros da URL (?lojas=Loja A,Loja B&tel=55...)
+  const params = new URLSearchParams(window.location.search);
+  const telDestino = (params.get('tel') || '').replace(/\D/g, '');
+  const lojasParam = (params.get('lojas') || params.get('loja') || '')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
+
+  const usaLojasFixas = lojasParam.length > 0;
+  const lojas = usaLojasFixas
+    ? lojasParam.map((nome, idx) => ({ id: `l${idx + 1}`, nome }))
+    : [
+        { id: 'l1', nome: 'Loja 1' },
+        { id: 'l2', nome: 'Loja 2' },
+        { id: 'l3', nome: 'Loja 3' },
+      ];
+
+  const STORAGE_KEY = 'alvorada_ultimo_pedido_v1_' + (lojasParam.join('|') || 'padrao');
+  const lotes = proximosLotes();
+  let loteAtivo = lotes[0].id;
+  let lojaAtiva = lojas[0].id;
+  let catAtiva = 'batata';
+
+  const pedidos = {};
+  const nomesCustom = {};
+  lojas.forEach(l => { pedidos[l.id] = {}; });
+
+  // Elementos
+  const elLotes = document.getElementById('lotes');
+  const elSecLojas = document.getElementById('secLojas');
+  const elLojaChips = document.getElementById('lojaChips');
+  const elOutraLoja = document.getElementById('outraLoja');
+  const elLojaHint = document.getElementById('lojaHint');
+  const elLojaLabel = document.getElementById('lojaAtualLabel');
+  const elCats = document.getElementById('cats');
+  const elProds = document.getElementById('produtos');
+  const elChkNota = document.getElementById('chkNotaUnica');
+  const elPreview = document.getElementById('previewWa');
+  const elResumoVol = document.getElementById('resumoVol');
+  const elResumoDet = document.getElementById('resumoDetalhe');
+  const elBtnEnviar = document.getElementById('btnEnviar');
+  const elBtnCopiar = document.getElementById('btnCopiar');
+  const elBtnRepetir = document.getElementById('btnRepetir');
+  const elBtnLimpar = document.getElementById('btnLimpar');
+  const elToast = document.getElementById('toast');
+  const elCfgLojas = document.getElementById('cfgLojas');
+  const elCfgTel = document.getElementById('cfgTel');
+  const elCfgLink = document.getElementById('cfgLink');
+
+  // Se o link já veio com 1 loja única, simplifica a tela
+  if (usaLojasFixas && lojas.length === 1) {
+    document.getElementById('subtituloApp').textContent = `Loja: ${lojas[0].nome}`;
+    elSecLojas.style.display = 'none';
+    document.getElementById('tituloProdutos').textContent = '2. Escolha os produtos';
+  }
+
+  function showToast(msg) {
+    elToast.textContent = msg;
+    elToast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => elToast.classList.remove('show'), 2300);
+  }
+
+  function nomeDaLoja(lojaId) {
+    if (nomesCustom[lojaId] && nomesCustom[lojaId].trim()) return nomesCustom[lojaId].trim();
+    const l = lojas.find(x => x.id === lojaId);
+    return l ? l.nome : 'Loja';
+  }
+
+  function totalDaLoja(lojaId) {
+    return Object.values(pedidos[lojaId] || {}).reduce((s, v) => s + (v || 0), 0);
+  }
+
+  function totalDaCatNaLoja(catId, lojaId) {
+    const map = pedidos[lojaId] || {};
+    return CATALOGO
+      .filter(p => catId === 'todos' || p.cat === catId)
+      .reduce((s, p) => s + (map[p.id] || 0), 0);
+  }
+
+  function renderLotes() {
+    elLotes.innerHTML = '';
+    lotes.forEach(l => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lote-btn' + (l.id === loteAtivo ? ' active' : '');
+      b.innerHTML = `<span class="dia">${l.dia}</span><span class="data">${l.data}</span>`;
+      b.onclick = () => { loteAtivo = l.id; renderAll(); };
+      elLotes.appendChild(b);
+    });
+  }
+
+  function renderLojas() {
+    elLojaChips.innerHTML = '';
+    lojas.forEach(l => {
+      const tot = totalDaLoja(l.id);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'loja-chip' + (l.id === lojaAtiva ? ' active' : '');
+      b.innerHTML = `<span>${nomeDaLoja(l.id)}</span>` + (tot > 0 ? `<span class="loja-badge">${tot}</span>` : '');
+      b.onclick = () => {
+        lojaAtiva = l.id;
+        elOutraLoja.value = nomesCustom[lojaAtiva] || '';
+        renderAll();
+      };
+      elLojaChips.appendChild(b);
+    });
+    elLojaHint.textContent = lojas.length > 1 ? 'Toque para trocar de loja' : '';
+    elLojaLabel.textContent = lojas.length > 1 ? `Editando: ${nomeDaLoja(lojaAtiva)}` : '';
+  }
+
+  function renderCats() {
+    elCats.innerHTML = '';
+    CATEGORIAS.forEach(c => {
+      const tot = totalDaCatNaLoja(c.id, lojaAtiva);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cat-btn' + (c.id === catAtiva ? ' active' : '');
+      const iconHtml = c.icon ? ICONS[c.icon] : '';
+      const pillHtml = tot > 0 ? `<span class="cat-pill">${tot}</span>` : '';
+      b.innerHTML = `${iconHtml}<span>${c.nome}</span>${pillHtml}`;
+      b.onclick = () => { catAtiva = c.id; renderAll(); };
+      elCats.appendChild(b);
+    });
+  }
+
+  function renderProdutos() {
+    elProds.innerHTML = '';
+    const map = pedidos[lojaAtiva];
+    CATALOGO
+      .filter(p => catAtiva === 'todos' || p.cat === catAtiva)
+      .forEach(p => {
+        const qty = map[p.id] || 0;
+        const row = document.createElement('div');
+        row.className = 'prod-item' + (qty > 0 ? ' selected' : '');
+        row.innerHTML = `
+          <div class="prod-info">
+            <span class="prod-icon">${ICONS[p.icon]}</span>
+            <div>
+              <div class="prod-name">${p.nome}</div>
+              <div class="prod-sub">${p.sub}</div>
+            </div>
+          </div>
+          <div class="controls">
+            <span class="unit-tag">${p.unit}</span>
+            <div class="stepper">
+              <button class="step-btn" data-d="-1" type="button" aria-label="Diminuir">−</button>
+              <input class="step-val" type="number" inputmode="numeric" min="0" value="${qty}" aria-label="Quantidade de ${p.nome}" />
+              <button class="step-btn" data-d="1" type="button" aria-label="Aumentar">+</button>
+            </div>
+          </div>
+        `;
+
+        row.querySelectorAll('.step-btn').forEach(btn => {
+          btn.onclick = () => {
+            const next = Math.max(0, (map[p.id] || 0) + Number(btn.dataset.d));
+            if (next === 0) delete map[p.id]; else map[p.id] = next;
+            renderAll();
+          };
+        });
+
+        const inp = row.querySelector('.step-val');
+        inp.onfocus = () => { if (inp.value === '0') inp.value = ''; };
+        inp.onblur = () => {
+          const val = Math.max(0, parseInt(inp.value, 10) || 0);
+          if (val === 0) delete map[p.id]; else map[p.id] = val;
+          renderAll();
+        };
+        inp.oninput = () => {
+          const val = Math.max(0, parseInt(inp.value, 10) || 0);
+          if (val === 0) delete map[p.id]; else map[p.id] = val;
+          renderResumoEPreview();
+          renderLojas();
+          renderCats();
+          row.classList.toggle('selected', val > 0);
+        };
+
+        elProds.appendChild(row);
+      });
+  }
+
+  function montarDadosResumo() {
+    const lote = lotes.find(l => l.id === loteAtivo);
+    let totalSc = 0, totalCx = 0, totalItens = 0;
+    const blocos = [];
+
+    lojas.forEach(l => {
+      const map = pedidos[l.id] || {};
+      const itens = CATALOGO
+        .filter(p => (map[p.id] || 0) > 0)
+        .map(p => ({ ...p, qty: map[p.id] }));
+      if (itens.length) {
+        itens.forEach(i => {
+          totalItens++;
+          if (i.unit === 'cx') totalCx += i.qty; else totalSc += i.qty;
+        });
+        blocos.push({ nome: nomeDaLoja(l.id), itens });
+      }
+    });
+
+    const totalVol = totalSc + totalCx;
+    const partes = [];
+    if (totalSc > 0) partes.push(`${totalSc} sc`);
+    if (totalCx > 0) partes.push(`${totalCx} cx`);
+
+    let texto = '';
+    if (blocos.length) {
+      texto += `📋 *PEDIDO ALVORADA — Lote: ${lote.full}*\n`;
+      if (elChkNota.checked) {
+        texto += `📄 *Nota:* Tudo junto em UMA nota só\n`;
+      } else if (blocos.length > 1) {
+        texto += `📄 *Nota:* Separada por loja\n`;
+      }
+
+      blocos.forEach(b => {
+        texto += `\n🏪 *Loja: ${b.nome}*\n`;
+        b.itens.forEach(i => {
+          texto += `${i.emoji} ${i.qty} ${i.unit} — ${i.nome}\n`;
+        });
+      });
+
+      texto += `\n📦 *Total:* ${totalVol} ${totalVol === 1 ? 'volume' : 'volumes'} (${partes.join(' + ')})`;
+    }
+
+    return { totalVol, totalItens, partes, blocos, texto };
+  }
+
+  function renderResumoEPreview() {
+    const { totalVol, totalItens, partes, blocos, texto } = montarDadosResumo();
+    elResumoVol.textContent = `${totalVol} ${totalVol === 1 ? 'volume' : 'volumes'}`;
+    if (totalVol === 0) {
+      elResumoDet.textContent = 'Escolha os produtos acima';
+      elPreview.innerHTML = `<span class="wa-empty">Escolha pelo menos 1 produto para montar a mensagem do WhatsApp.</span>`;
+      elBtnEnviar.disabled = true;
+    } else {
+      const lojasTxt = blocos.length > 1 ? ` · ${blocos.length} lojas` : '';
+      elResumoDet.textContent = `${partes.join(' + ')} · ${totalItens} ${totalItens === 1 ? 'item' : 'itens'}${lojasTxt}`;
+      elPreview.textContent = texto;
+      elBtnEnviar.disabled = false;
+    }
+  }
+
+  function renderAll() {
+    renderLotes();
+    renderLojas();
+    renderCats();
+    renderProdutos();
+    renderResumoEPreview();
+  }
+
+  function salvarUltimo() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        pedidos,
+        nomesCustom,
+        notaUnica: elChkNota.checked,
+      }));
+      elBtnRepetir.classList.remove('hidden');
+    } catch (_) {}
+  }
+
+  function checarUltimoSalvo() {
+    try {
+      if (localStorage.getItem(STORAGE_KEY)) {
+        elBtnRepetir.classList.remove('hidden');
+      }
+    } catch (_) {}
+  }
+
+  function atualizarGeradorLink() {
+    const base = window.location.origin + window.location.pathname;
+    const qp = new URLSearchParams();
+    const l = elCfgLojas.value.trim();
+    const t = elCfgTel.value.replace(/\D/g, '');
+    if (l) qp.set('lojas', l);
+    if (t) qp.set('tel', t);
+    const qs = qp.toString();
+    elCfgLink.textContent = qs ? `${base}?${qs}` : base;
+  }
+
+  // Eventos
+  elOutraLoja.oninput = () => {
+    nomesCustom[lojaAtiva] = elOutraLoja.value;
+    renderLojas();
+    renderResumoEPreview();
+  };
+  elChkNota.onchange = renderResumoEPreview;
+
+  elBtnEnviar.onclick = () => {
+    const { texto, totalVol } = montarDadosResumo();
+    if (!totalVol) return;
+    salvarUltimo();
+    const url = telDestino
+      ? `https://wa.me/${telDestino}?text=${encodeURIComponent(texto)}`
+      : `https://wa.me/?text=${encodeURIComponent(texto)}`;
+    window.open(url, '_blank');
+  };
+
+  elBtnCopiar.onclick = async () => {
+    const { texto, totalVol } = montarDadosResumo();
+    if (!totalVol) { showToast('Escolha pelo menos 1 produto'); return; }
+    salvarUltimo();
+    try {
+      await navigator.clipboard.writeText(texto);
+      showToast('Pedido copiado! Só colar no WhatsApp.');
+    } catch (_) {
+      const ta = document.createElement('textarea');
+      ta.value = texto;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Pedido copiado! Só colar no WhatsApp.');
+    }
+  };
+
+  elBtnRepetir.onclick = () => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      lojas.forEach(l => {
+        pedidos[l.id] = { ...(saved.pedidos && saved.pedidos[l.id] ? saved.pedidos[l.id] : {}) };
+        if (saved.nomesCustom && saved.nomesCustom[l.id]) {
+          nomesCustom[l.id] = saved.nomesCustom[l.id];
+        }
+      });
+      elOutraLoja.value = nomesCustom[lojaAtiva] || '';
+      elChkNota.checked = Boolean(saved.notaUnica);
+      renderAll();
+      showToast('Último pedido carregado!');
+    } catch (_) {}
+  };
+
+  elBtnLimpar.onclick = () => {
+    lojas.forEach(l => { pedidos[l.id] = {}; });
+    renderAll();
+    showToast('Quantidades zeradas.');
+  };
+
+  elCfgLojas.value = lojasParam.join(', ');
+  elCfgTel.value = telDestino;
+  elCfgLojas.oninput = atualizarGeradorLink;
+  elCfgTel.oninput = atualizarGeradorLink;
+  document.getElementById('btnCopiarLink').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(elCfgLink.textContent);
+      showToast('Link do cliente copiado!');
+    } catch (_) {
+      showToast('Selecione e copie o link acima.');
+    }
+  };
+
+  checarUltimoSalvo();
+  atualizarGeradorLink();
+  renderAll();
+</script>
+</body>
+</html>
